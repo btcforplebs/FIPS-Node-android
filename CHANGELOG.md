@@ -29,6 +29,8 @@ The first release.
   minutes. ([#13](https://github.com/Origami74/fips-android/pull/13))
 - A test that reads the node's privacy settings back, so a fips update can't
   change them unnoticed. ([#6](https://github.com/Origami74/fips-android/pull/6))
+- **Bluetooth reaches iPhones and Macs.** Their adverts can't carry the
+  listening PSM, so the app reads it over GATT, the way fips on macOS does.
 
 ### Fixed
 
