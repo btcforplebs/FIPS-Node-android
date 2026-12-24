@@ -9,6 +9,8 @@
 //! - [`platform_peers`] — peers the phone found itself (mDNS on the LAN,
 //!   Wi-Fi Aware), queued and handed to the running node over its control
 //!   socket.
+//! - `mesh` — the mesh as the node knows it, read for the Network Map.
+//! - `crowd` — how many public nodes are up, for the same page.
 //! - `node_hooks` — the node's ends handed to the Android bridges.
 //! - [`core`] — the node's lifecycle on one runtime, its status, and the
 //!   share hub other apps attach to.
@@ -26,10 +28,12 @@
 pub mod bootstrap;
 pub mod config;
 pub mod core;
+mod crowd;
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod guard;
 pub mod identity;
 pub mod lanes;
+mod mesh;
 mod nickname;
 mod node_hooks;
 pub mod platform_peers;

@@ -649,9 +649,76 @@ pub fn request(core: &Mutex<Core>, uid: u32, json: &str) -> String {
     }
 }
 
+/// What reads of a running node outside the core's lock need; `None` while it
+/// is off.
+fn running(core: &Mutex<Core>) -> Option<(ControlClient, tokio::runtime::Handle)> {
+    let core = core.lock().unwrap_or_else(|e| e.into_inner());
+    let on = core.host.is_running();
+    on.then(|| (core.control.clone(), core.rt.handle().clone()))
+}
+
+/// The mesh as the node knows it, for the Network Map (see `crate::mesh`).
+/// Waits for the node's answers, so call it from a background thread.
+/// `{"running": false}` while the node is off.
+pub fn mesh(core: &Mutex<Core>) -> String {
+    let Some((control, rt)) = running(core) else {
+        return json!({"running": false}).to_string();
+    };
+    let (npub, saved) = {
+        let core = core.lock().unwrap_or_else(|e| e.into_inner());
+        (
+            core.me.npub().to_string(),
+            config::load_peers(&core.data_dir),
+        )
+    };
+    rt.block_on(crate::mesh::read(&control, &npub, &saved))
+        .to_string()
+}
+
+/// Start a check of whether one of the user's devices answers, for the
+/// Network Map: its id, or `None` for any other node. Waits on the node.
+pub fn probe_start(core: &Mutex<Core>, npub: &str) -> Option<u64> {
+    let (control, rt) = running(core)?;
+    let saved = {
+        let core = core.lock().unwrap_or_else(|e| e.into_inner());
+        config::load_peers(&core.data_dir)
+    };
+    if !saved.iter().any(|p| p.device && p.npub == npub) {
+        return None;
+    }
+    rt.block_on(crate::mesh::probe_start(&control, npub))
+}
+
+/// How a check stands (see `crate::mesh::probe_poll`). Waits on the node.
+pub fn probe_poll(core: &Mutex<Core>, id: u64) -> String {
+    match running(core) {
+        Some((control, rt)) => rt.block_on(crate::mesh::probe_poll(&control, id)),
+        None => "none".into(),
+    }
+}
+
+/// How many public nodes are up worldwide (see `crate::crowd`). `None` when
+/// no relay answered. Takes seconds.
+pub fn public_nodes(core: &Mutex<Core>) -> Option<usize> {
+    let rt = {
+        let core = core.lock().unwrap_or_else(|e| e.into_inner());
+        core.rt.handle().clone()
+    };
+    rt.block_on(crate::crowd::count())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_node_that_is_off_has_no_mesh() {
+        let dir = tempfile::tempdir().unwrap();
+        let core = Core::new(dir.path()).unwrap();
+        assert_eq!(mesh(&core), r#"{"running":false}"#);
+        assert_eq!(probe_start(&core, "npub1x"), None);
+        assert_eq!(probe_poll(&core, 1), "none");
+    }
 
     #[test]
     fn a_new_core_is_off_and_knows_its_identity() {

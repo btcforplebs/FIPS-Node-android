@@ -4,7 +4,8 @@ package org.fips.node
  * The native core (`rust/src/jni_abi.rs`). The radios' bridges are in
  * [org.fips.node.core.NativeCore]. One node per process, set up by
  * [init]. Every call returns at once except [request], which waits on the
- * node: call that only from a Binder thread.
+ * node: call that only from a Binder thread; and [mesh], [probeStart],
+ * [probePoll] and [publicNodes], from a background one.
  */
 object FipsNative {
     init {
@@ -24,6 +25,21 @@ object FipsNative {
 
     /** Everything the UI shows, as JSON: see [NodeStatus.parse]. */
     external fun status(): String
+
+    /** The mesh as the node knows it, as JSON: see
+     *  [org.fips.node.galaxy.MeshRead]. Waits on the node. */
+    external fun mesh(): String
+
+    /** Check whether a device of the user's answers. An id for [probePoll], or
+     *  -1: it isn't one, or the check didn't start. Waits on the node. */
+    external fun probeStart(npub: String): Long
+
+    /** How that check stands: see [org.fips.node.galaxy.Answer]. Waits on the node. */
+    external fun probePoll(id: Long): String
+
+    /** How many public nodes are up worldwide, from three relays, or -1 when
+     *  none answered. Takes seconds. */
+    external fun publicNodes(): Int
 
     /** Whether other apps may attach. Off lets every attached app go. */
     external fun setSharing(on: Boolean)

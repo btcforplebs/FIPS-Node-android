@@ -37,6 +37,10 @@ tokio = { workspace = true }
 tracing = { workspace = true }
 serde_json = { workspace = true }
 anyhow = "1"
+# Counting the public nodes on Nostr. The versions fips uses.
+futures-util = { version = "0.3", default-features = false, features = ["sink"] }
+nostr = { version = "0.45", default-features = false, features = ["std"] }
+tokio-tungstenite = { version = "0.28", default-features = false, features = ["connect", "handshake", "rustls-tls-webpki-roots"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 jni = "0.21"

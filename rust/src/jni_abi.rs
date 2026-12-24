@@ -2,7 +2,8 @@
 //!
 //! One [`Core`] per process, made by `init`. Every call is short: none waits
 //! on the node except `request`, which Kotlin calls only from a Binder
-//! thread. Strings in and out are JSON where they carry more than one value.
+//! thread, and the Network Map's reads (`mesh`, `probeStart`, `probePoll`,
+//! `publicNodes`), which it calls from a background one. Strings in and out are JSON where they carry more than one value.
 //!
 //! Every entry point runs its body through [`guarded`]: a panic unwinding
 //! out of an `extern "system"` fn would abort the app, so it is caught,
@@ -18,7 +19,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use jni::objects::{JClass, JString};
-use jni::sys::{jboolean, jint, jstring, JNI_FALSE};
+use jni::sys::{jboolean, jint, jlong, jstring, JNI_FALSE};
 use jni::JNIEnv;
 use serde_json::json;
 
@@ -142,6 +143,72 @@ pub extern "system" fn Java_org_fips_node_FipsNative_status(
         },
     );
     jstr(&mut env, status)
+}
+
+/// The mesh as the node knows it, as JSON (see `core::mesh`). Waits on the
+/// node: only from a background thread, like the three after it.
+#[no_mangle]
+pub extern "system" fn Java_org_fips_node_FipsNative_mesh(
+    mut env: JNIEnv,
+    _class: JClass,
+) -> jstring {
+    let mesh = guarded(
+        "mesh",
+        json!({"running": false, "error": "internal error"}).to_string(),
+        || {
+            core()
+                .map(|c| core::mesh(c))
+                .unwrap_or_else(|| json!({"running": false, "error": "not set up"}).to_string())
+        },
+    );
+    jstr(&mut env, mesh)
+}
+
+/// Check whether one of the user's devices answers: an id, or -1 when it
+/// isn't one or the check didn't start.
+#[no_mangle]
+pub extern "system" fn Java_org_fips_node_FipsNative_probeStart(
+    mut env: JNIEnv,
+    _class: JClass,
+    npub: JString,
+) -> jlong {
+    guarded("probeStart", -1, || {
+        let npub = get_string(&mut env, &npub);
+        core()
+            .and_then(|c| core::probe_start(c, &npub))
+            .and_then(|id| jlong::try_from(id).ok())
+            .unwrap_or(-1)
+    })
+}
+
+/// How that check stands (see `mesh::probe_poll`).
+#[no_mangle]
+pub extern "system" fn Java_org_fips_node_FipsNative_probePoll(
+    mut env: JNIEnv,
+    _class: JClass,
+    id: jlong,
+) -> jstring {
+    let answer = guarded("probePoll", String::from("none"), || {
+        match (core(), u64::try_from(id)) {
+            (Some(c), Ok(id)) => core::probe_poll(c, id),
+            _ => "none".into(),
+        }
+    });
+    jstr(&mut env, answer)
+}
+
+/// How many public nodes are up worldwide, or -1 when no relay answered.
+#[no_mangle]
+pub extern "system" fn Java_org_fips_node_FipsNative_publicNodes(
+    _env: JNIEnv,
+    _class: JClass,
+) -> jint {
+    guarded("publicNodes", -1, || {
+        core()
+            .and_then(|c| core::public_nodes(c))
+            .and_then(|n| jint::try_from(n).ok())
+            .unwrap_or(-1)
+    })
 }
 
 #[no_mangle]

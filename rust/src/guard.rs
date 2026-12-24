@@ -92,7 +92,7 @@ mod tests {
                 seen += 1;
             }
         }
-        assert_eq!(seen, 36, "the JNI surface changed size; check the new ones");
+        assert_eq!(seen, 40, "the JNI surface changed size; check the new ones");
     }
 
     #[test]
