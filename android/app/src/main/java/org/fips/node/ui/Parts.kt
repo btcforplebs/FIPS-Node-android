@@ -92,19 +92,25 @@ fun Page(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() 
 /** A label over a monospace value, with a copy button. */
 @Composable
 fun CopyRow(label: String, value: String, shown: String = value) {
-    val context = LocalContext.current
-    var copied by remember { mutableStateOf(false) }
-    LaunchedEffect(copied) { if (copied) { delay(1_200); copied = false } }
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(label, color = Look.textQuiet, fontSize = 12.sp)
             Text(shown, color = Look.text, fontFamily = Look.mono, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        IconButton(onClick = {
-            context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(label, value))
-            copied = true
-        }) {
-            Icon(if (copied) Glyphs.Check else Glyphs.Copy, contentDescription = "Copy $label", tint = Look.cyan, modifier = Modifier.size(20.dp))
-        }
+        CopyButton(label, value)
+    }
+}
+
+/** Copies [value]; a check mark says so for a moment. */
+@Composable
+fun CopyButton(label: String, value: String) {
+    val context = LocalContext.current
+    var copied by remember { mutableStateOf(false) }
+    LaunchedEffect(copied) { if (copied) { delay(1_200); copied = false } }
+    IconButton(onClick = {
+        context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(label, value))
+        copied = true
+    }) {
+        Icon(if (copied) Glyphs.Check else Glyphs.Copy, contentDescription = "Copy $label", tint = Look.cyan, modifier = Modifier.size(20.dp))
     }
 }

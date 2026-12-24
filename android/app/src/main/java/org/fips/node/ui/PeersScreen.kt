@@ -78,6 +78,7 @@ fun PeersScreen(
                     Text(p.addr ?: "Found by its npub", color = Look.textQuiet, fontSize = 12.sp)
                     if (!p.device) Text("Can't connect to this phone", color = Look.textQuiet, fontSize = 12.sp)
                 }
+                CopyButton("npub", p.npub)
                 TextButton(onClick = { renaming = p.npub }) {
                     Text(if (p.alias == null) "Nickname" else "Rename", color = Look.cyan, fontSize = 13.sp)
                 }
