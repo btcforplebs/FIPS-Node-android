@@ -1,5 +1,6 @@
 package org.fips.node.ui
 
+import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
@@ -64,9 +65,7 @@ fun AppsScreen(
             !status.sharing -> Quiet("Direct attach is off.")
             status.apps.isEmpty() -> Quiet("No app is attached.")
             else -> status.apps.forEach { app ->
-                val name = pm.getPackagesForUid(app.uid)?.firstOrNull()?.let { pkg ->
-                    runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
-                } ?: "uid ${app.uid}"
+                val name = appLabel(pm, app.uid)
                 Column {
                     Text(name, color = Look.text)
                     Text("for ${Format.duration(app.sinceS)}", color = Look.textQuiet, fontSize = 12.sp)
@@ -83,6 +82,11 @@ fun AppsScreen(
         )
     }
 }
+
+/** What Android calls the app with this uid. */
+fun appLabel(pm: PackageManager, uid: Int): String = pm.getPackagesForUid(uid)?.firstOrNull()?.let { pkg ->
+    runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString() }.getOrDefault(pkg)
+} ?: "uid $uid"
 
 @Composable
 private fun SwitchRow(title: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit) {

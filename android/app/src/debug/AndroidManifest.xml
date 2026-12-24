@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- The Network Map over a made-up mesh. Debug builds only:
+             adb shell am start -n org.fips.node/.GalaxyDemoActivity -->
+        <activity android:name=".GalaxyDemoActivity" android:exported="true" />
+    </application>
+</manifest>

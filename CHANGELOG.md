@@ -27,6 +27,12 @@ The first release.
 - **Devices you add can open connections to the phone** while the VPN is on.
   Nobody else can, the public nodes included. Peers saved by an earlier build
   are not let in until they are added again.
+- **A Network Map.** This phone with its apps, its direct links and the devices
+  you added, and every node it knows a path to. A line means connected; a link
+  that is silent after a change of network says "Reconnecting…" instead. A node
+  on the map can be added from there, but not a public one, and its npub copied.
+  The phone checks whether it can reach the devices you added while the map is
+  open. It keeps the addresses of nodes on the way for 7 days, in no backup.
 - **Other apps can use the node**, with the user's permission, through the
   client library in `android/client`.
 - **A VPN for apps that don't know FIPS**, off by default.

@@ -16,22 +16,30 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.fips.node.core.NetworkWatch
+import org.fips.node.galaxy.GalaxyApp
 import org.fips.node.lanes.Lane
 import org.fips.node.lanes.Lanes
 import org.fips.node.lanes.Requirement
 import org.fips.node.service.Sharing
 import org.fips.node.ui.AppsScreen
 import org.fips.node.ui.FipsTheme
+import org.fips.node.ui.GalaxyActions
+import org.fips.node.ui.GalaxyNode
+import org.fips.node.ui.GalaxyScreen
 import org.fips.node.ui.HomeScreen
 import org.fips.node.ui.LanesScreen
 import org.fips.node.ui.OtherVpnDialog
 import org.fips.node.ui.PeersScreen
 import org.fips.node.ui.SetupCard
 import org.fips.node.ui.SetupStep
+import org.fips.node.ui.appLabel
 import org.fips.node.vpn.VpnSharing
+import java.io.File
 
 class MainActivity : ComponentActivity() {
 
@@ -125,10 +133,34 @@ class MainActivity : ComponentActivity() {
                         onRestart = { Node.restart(this) },
                         onBack = { page = "home" },
                     )
+                    "map" -> GalaxyScreen(
+                        status = status,
+                        apps = remember(status.apps) {
+                            status.apps.map { GalaxyApp(it.uid, appLabel(packageManager, it.uid), it.sinceS, it.ports) }
+                        },
+                        vpnUp = vpnWanted && vpn.up,
+                        node = remember {
+                            GalaxyNode(
+                                read = FipsNative::mesh,
+                                probeStart = FipsNative::probeStart,
+                                probePoll = FipsNative::probePoll,
+                                publicNodes = FipsNative::publicNodes,
+                                changes = { NetworkWatch.changes.times },
+                                file = File(noBackupFilesDir, "network-map"),
+                            )
+                        },
+                        actions = GalaxyActions(
+                            freeName = FipsNative::freeName,
+                            add = { npub, addr, name -> Node.addPeer(this, npub, addr, name) },
+                            icon = { uid -> packageManager.getPackagesForUid(uid)?.firstOrNull()?.let(packageManager::getApplicationIcon) },
+                            back = { page = "home" },
+                        ),
+                    )
                     else -> HomeScreen(
                         status = status,
                         onToggle = { on -> if (on) switchedOn() else flip(false) },
                         onPeers = { page = "peers" },
+                        onMap = { page = "map" },
                         onLanes = { page = "lanes" },
                         onApps = { page = "apps" },
                         lanesRev = lanesRev,

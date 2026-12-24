@@ -11,6 +11,7 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
 import org.fips.node.FipsNative
+import org.fips.node.galaxy.NetworkChanges
 
 /**
  * Tells the node when the network underneath moves, such as from Wi-Fi to
@@ -47,6 +48,12 @@ object NetworkWatch {
     @Volatile
     private var started = false
 
+    /** When it moved, for the Network Map. */
+    val changes = NetworkChanges()
+
+    /** Each network there is now, as words. */
+    private val networks = LinkedHashMap<Network, String>()
+
     fun start(context: Context) {
         synchronized(this) {
             if (started) return
@@ -57,23 +64,36 @@ object NetworkWatch {
         val request = NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             .build()
+        // The best match is one network: a new one takes the place of the last.
+        val best = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) = moved("available $network")
 
-            override fun onLost(network: Network) = moved("lost $network")
+            override fun onLost(network: Network) {
+                networks.remove(network)
+                note()
+                moved("lost $network")
+            }
 
-            override fun onLinkPropertiesChanged(network: Network, lp: LinkProperties) =
+            override fun onLinkPropertiesChanged(network: Network, lp: LinkProperties) {
+                if (best) networks.clear()
+                val routers = lp.routes.filter { it.isDefaultRoute }.mapNotNull { it.gateway?.hostAddress }.sorted()
+                networks[network] = "$network ${lp.interfaceName} $routers"
+                note()
                 moved("addresses changed on $network")
+            }
         }
         val handler = Handler(thread.looper)
         runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (best) {
                 connectivity?.registerBestMatchingNetworkCallback(request, callback, handler)
             } else {
                 connectivity?.registerNetworkCallback(request, callback, handler)
             }
         }.onFailure { Log.w(TAG, "could not watch the network underneath", it) }
     }
+
+    private fun note() = changes.saw(networks.values.sorted().joinToString(), System.currentTimeMillis())
 
     private fun moved(why: String) {
         Log.i(TAG, "network underneath: $why")

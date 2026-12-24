@@ -47,13 +47,14 @@ import org.fips.node.NodeStatus
 /**
  * Home: one big switch over the mesh globe. Under it, what state the node is
  * in, the numbers it reports (a number it has not given is left out, never
- * shown as 0), who this node is, and the pages for peers and apps.
+ * shown as 0), who this node is, and the pages for peers, the map and apps.
  */
 @Composable
 fun HomeScreen(
     status: NodeStatus,
     onToggle: (Boolean) -> Unit,
     onPeers: () -> Unit,
+    onMap: () -> Unit,
     onLanes: () -> Unit,
     onApps: () -> Unit,
     /** Bumped when a lane switch changed, so the hint is read again. */
@@ -102,6 +103,8 @@ fun HomeScreen(
             Spacer(Modifier.height(10.dp))
         }
         LinkRow("Peers", hint = peersHint(status), onClick = onPeers)
+        Spacer(Modifier.height(10.dp))
+        LinkRow("Network Map", onClick = onMap)
         Spacer(Modifier.height(10.dp))
         val context = androidx.compose.ui.platform.LocalContext.current
         LinkRow("Ways to connect", hint = lanesRev.let { lanesHint(context) }, onClick = onLanes)

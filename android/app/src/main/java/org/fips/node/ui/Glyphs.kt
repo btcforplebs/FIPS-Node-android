@@ -98,6 +98,41 @@ object Glyphs {
         moveTo(14f, 18f); arcTo(2f, 2f, 0f, true, true, 10f, 18f); arcTo(2f, 2f, 0f, true, true, 14f, 18f)
     }
 
+    /** Names shown. */
+    val Eye = line("eye") {
+        moveTo(2.5f, 12f); quadTo(12f, 1.5f, 21.5f, 12f); quadTo(12f, 22.5f, 2.5f, 12f); close()
+        moveTo(15f, 12f); arcTo(3f, 3f, 0f, true, true, 9f, 12f); arcTo(3f, 3f, 0f, true, true, 15f, 12f)
+    }
+
+    /** Names hidden. */
+    val EyeOff = line("eyeOff") {
+        moveTo(2.5f, 12f); quadTo(12f, 1.5f, 21.5f, 12f); quadTo(12f, 22.5f, 2.5f, 12f); close()
+        moveTo(15f, 12f); arcTo(3f, 3f, 0f, true, true, 9f, 12f); arcTo(3f, 3f, 0f, true, true, 15f, 12f)
+        moveTo(4f, 20f); lineTo(20f, 4f)
+    }
+
+    val Home = line("home") {
+        moveTo(3f, 11.5f); lineTo(12f, 4f); lineTo(21f, 11.5f)
+        moveTo(6f, 9.5f); lineTo(6f, 20f); lineTo(18f, 20f); lineTo(18f, 9.5f)
+    }
+
+    val Search = line("search") {
+        moveTo(17f, 10.5f); arcTo(6.5f, 6.5f, 0f, true, true, 4f, 10.5f); arcTo(6.5f, 6.5f, 0f, true, true, 17f, 10.5f)
+        moveTo(15.5f, 15.5f); lineTo(20.5f, 20.5f)
+    }
+
+    val Info = line("info") {
+        moveTo(21f, 12f); arcTo(9f, 9f, 0f, true, true, 3f, 12f); arcTo(9f, 9f, 0f, true, true, 21f, 12f)
+        moveTo(12f, 11f); lineTo(12f, 16.5f)
+        moveTo(12f, 7.5f); lineTo(12.01f, 7.5f)
+    }
+
+    val Warning = line("warning") {
+        moveTo(12f, 3.5f); lineTo(22f, 20.5f); lineTo(2f, 20.5f); close()
+        moveTo(12f, 10f); lineTo(12f, 14.5f)
+        moveTo(12f, 17.5f); lineTo(12.01f, 17.5f)
+    }
+
     val Close = line("close") {
         moveTo(6f, 6f); lineTo(18f, 18f)
         moveTo(18f, 6f); lineTo(6f, 18f)

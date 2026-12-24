@@ -71,7 +71,9 @@ data class NodeStatus(
      *  nickname. */
     data class SavedPeer(val npub: String, val addr: String?, val device: Boolean, val alias: String? = null)
 
-    data class App(val uid: Int, val sinceS: Long)
+    /** An attached app. [ports] are the ones it opened: any node on the mesh
+     *  may connect to them. */
+    data class App(val uid: Int, val sinceS: Long, val ports: List<Int> = emptyList())
 
     val on: Boolean get() = phase == Phase.ON
     val changing: Boolean get() = phase == Phase.STARTING || phase == Phase.STOPPING
@@ -149,7 +151,12 @@ data class NodeStatus(
                 apps = o.optJSONArray("apps")?.let { a ->
                     List(a.length()) { i ->
                         val p = a.getJSONObject(i)
-                        App(p.optInt("uid"), p.optLong("since_s"))
+                        val ports = p.optJSONObject("grant")?.optJSONArray("listen")
+                        App(
+                            p.optInt("uid"),
+                            p.optLong("since_s"),
+                            ports?.let { l -> List(l.length()) { j -> l.optInt(j) } } ?: emptyList(),
+                        )
                     }
                 } ?: emptyList(),
                 error = o.optStringOrNull("error"),

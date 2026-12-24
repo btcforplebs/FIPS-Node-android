@@ -2,6 +2,7 @@ package org.fips.node.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -101,6 +102,11 @@ fun CopyRow(label: String, value: String, shown: String = value) {
     }
 }
 
+/** Put [value] on the clipboard, as [label]. */
+fun copyText(context: Context, label: String, value: String) {
+    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(label, value))
+}
+
 /** Copies [value]; a check mark says so for a moment. */
 @Composable
 fun CopyButton(label: String, value: String) {
@@ -108,7 +114,7 @@ fun CopyButton(label: String, value: String) {
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copied) { if (copied) { delay(1_200); copied = false } }
     IconButton(onClick = {
-        context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(label, value))
+        copyText(context, label, value)
         copied = true
     }) {
         Icon(if (copied) Glyphs.Check else Glyphs.Copy, contentDescription = "Copy $label", tint = Look.cyan, modifier = Modifier.size(20.dp))

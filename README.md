@@ -49,6 +49,9 @@ so the app doesn't depend on Myco. The look follows the FIPS Node apps
   - `src/config.rs` — the node's transports and saved peers.
   - `src/bootstrap.rs` — the recommended public nodes.
   - `src/nickname.rs` — the nicknames of saved peers.
+  - `src/mesh.rs` — what the node knows of the mesh, and the checks of saved
+    devices, for the Network Map.
+  - `src/crowd.rs` — how many public nodes the relays list.
   - `src/lanes.rs` — each lane's ports and transport instances.
   - `src/platform_peers.rs` — found peers handed to the node over its control
     socket.
@@ -63,7 +66,10 @@ so the app doesn't depend on Myco. The look follows the FIPS Node apps
   - `ap/` (LAN), `ble/`, `aware/`, `usb/` — the radios.
   - `core/` — the native bridges, and pinning a lane's socket to its network.
   - `vpn/` — the VPN for other apps.
-  - `ui/` — Home, Peers, Ways to connect, Apps, first-start setup.
+  - `galaxy/` — the Network Map without its drawing: who is who, where each
+    node goes, the camera, touches, words, and what is remembered.
+  - `ui/` — Home, Peers, the Network Map (`Galaxy*.kt`), Ways to connect, Apps,
+    first-start setup.
 - `android/client/` — the library other apps add to use the node.
 
 ## Where the code comes from
