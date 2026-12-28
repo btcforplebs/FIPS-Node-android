@@ -118,8 +118,10 @@ To bring over a fix, diff the two files. What differs on purpose:
 
 Changes to `fips-host` here are this repo's own from now on.
 
-fips itself is a git dependency on `jmcorgan/fips` `feat/usb-transport`,
-pinned by `Cargo.lock`.
+fips itself is a git dependency: `jmcorgan/fips` `feat/usb-transport` at
+`6a54b0eb0`, with one commit on top in `btcforplebs/fips` that makes
+`node.leaf_only` carry nothing for others. That commit goes once upstream has
+its own leaf mode.
 
 ## Build
 

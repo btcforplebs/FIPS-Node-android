@@ -9,9 +9,12 @@ edition = "2021"
 license = "MIT"
 
 [workspace.dependencies]
-# fips from upstream; Cargo.lock pins the commit. default-features = false
-# drops the desktop-only system TUN: the node's packets stay in the app.
-fips = { package = "fips-mesh", git = "https://github.com/jmcorgan/fips.git", branch = "feat/usb-transport", default-features = false }
+# fips from upstream's feat/usb-transport (6a54b0eb0) with one commit of ours on
+# top, which makes `node.leaf_only` carry nothing for others. A stop-gap: back
+# to jmcorgan/fips once it has its own leaf mode.
+# default-features = false drops the desktop-only system TUN: the node's
+# packets stay in the app.
+fips = { package = "fips-mesh", git = "https://github.com/btcforplebs/fips.git", rev = "95bbc12bdec6a1c25d638feabc86636ab5c645b0", default-features = false }
 serde_json = "1"
 smoltcp = { version = "0.14", default-features = false }
 tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "net", "io-util", "macros", "fs"] }

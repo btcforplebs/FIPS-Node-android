@@ -1180,7 +1180,7 @@ dependencies = [
 [[package]]
 name = "fips-core"
 version = "0.0.0"
-source = "git+https://github.com/jmcorgan/fips.git?branch=feat%2Fusb-transport#6a54b0eb05471e3e5678ab142c51035c24bd5ed9"
+source = "git+https://github.com/btcforplebs/fips.git?rev=95bbc12bdec6a1c25d638feabc86636ab5c645b0#95bbc12bdec6a1c25d638feabc86636ab5c645b0"
 dependencies = [
  "bech32",
  "chacha20poly1305",
@@ -1215,7 +1215,7 @@ dependencies = [
 [[package]]
 name = "fips-mesh"
 version = "0.6.0-dev"
-source = "git+https://github.com/jmcorgan/fips.git?branch=feat%2Fusb-transport#6a54b0eb05471e3e5678ab142c51035c24bd5ed9"
+source = "git+https://github.com/btcforplebs/fips.git?rev=95bbc12bdec6a1c25d638feabc86636ab5c645b0#95bbc12bdec6a1c25d638feabc86636ab5c645b0"
 dependencies = [
  "arc-swap",
  "bluer",
