@@ -62,6 +62,8 @@ The first release.
 
 ### Fixed
 
+- **A device added with a local IPv4 address** (`192.168.1.20:2121`) is dialled.
+  The node took it for an address it had no way to reach.
 - **A linked iPhone no longer loses its Bluetooth link after two minutes.** An
   iPhone can stop advertising once it is linked. The app took that silence for
   a broken scanner and restarted Bluetooth, which closed the link.

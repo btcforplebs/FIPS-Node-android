@@ -60,7 +60,7 @@ impl SavedPeer {
         let mut row = match &self.addr {
             Some(addr) => json!({
                 "npub": self.npub,
-                "addresses": [{"transport": lane_for(addr), "addr": addr}],
+                "addresses": [{"transport": lane_for(addr), "addr": dial_addr(addr)}],
             }),
             None => json!({"npub": self.npub, "via_nostr": true}),
         };
@@ -81,6 +81,18 @@ pub fn lane_for(addr: &str) -> String {
         PUBLIC_UDP_INSTANCE
     };
     format!("udp/{instance}")
+}
+
+/// The address as its lane's socket takes it. The LAN socket is an IPv6 one,
+/// and fips dials an IPv4 address on it only as `[::ffff:a.b.c.d]`: written
+/// plain, the peer would have no lane at all.
+fn dial_addr(addr: &str) -> String {
+    match addr.parse::<SocketAddr>() {
+        Ok(SocketAddr::V4(v4)) if is_local(IpAddr::V4(*v4.ip())) => {
+            format!("[{}]:{}", v4.ip().to_ipv6_mapped(), v4.port())
+        }
+        _ => addr.to_string(),
+    }
 }
 
 /// Whether a `host:port` is on the local network: a private or link-local
@@ -302,6 +314,20 @@ pub fn build_node(data_dir: &Path) -> anyhow::Result<fips::Node> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_typed_local_address_is_written_as_the_lan_socket_takes_it() {
+        assert_eq!(dial_addr("192.168.1.7:4871"), "[::ffff:192.168.1.7]:4871");
+        for as_typed in [
+            "203.0.113.7:2121",
+            "[fe80::1%3]:4871",
+            "[fd12::1]:4871",
+            "[::ffff:192.168.1.7]:4871",
+            "node.example.org:2121",
+        ] {
+            assert_eq!(dial_addr(as_typed), as_typed);
+        }
+    }
 
     #[test]
     fn local_addresses_go_out_on_the_lan_lane() {
