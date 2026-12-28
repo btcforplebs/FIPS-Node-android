@@ -55,7 +55,10 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "org.fips.node"
+        // Our own app, beside Origami74's org.fips.node: apps bind it by the
+        // org.fips.NODE action, not by this. The code keeps the package names
+        // it came with, so changes there merge here.
+        applicationId = "com.btcforplebs.fipsnode"
         minSdk = 29
         targetSdk = 36
         // The Release workflow sets both, from the tag.

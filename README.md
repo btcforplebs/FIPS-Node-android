@@ -1,4 +1,16 @@
-# FIPS for Android
+# FIPS-Node-android
+
+**FIPS Node**, BTCforPlebs' version of
+[FIPS for Android](https://github.com/Origami74/fips-android) by Arjen
+(Origami74), who wrote the app this is built on. It is his app with our changes
+on top, kept up to date with his. MIT, like his: see [LICENSE](LICENSE).
+
+What is ours: the app id `com.btcforplebs.fipsnode` and the name. Other apps
+find either app the same way (`org.fips.NODE`). Both define the permission those
+apps ask for, and Android allows that to one app at a time, so a phone has his
+app or this one.
+
+---
 
 An Android app that runs one FIPS mesh node on the phone and shares it with
 other apps. An app like Myco then uses this node instead of embedding its own:
