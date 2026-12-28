@@ -35,12 +35,21 @@ import org.fips.node.NodeStatus
 @Composable
 fun PeersScreen(
     status: NodeStatus,
+    /** Open with the form to add a device already showing. */
+    adding: Boolean,
     freeName: (npub: String, name: String) -> String?,
     onAdd: (npub: String, addr: String, name: String) -> String?,
     onRename: (npub: String, name: String) -> String?,
     onRemove: (npub: String) -> Unit,
     onBack: () -> Unit,
 ) = Page("Peers", onBack) {
+    var form by rememberSaveable { mutableStateOf(adding) }
+    if (form) {
+        AddDevicePanel(freeName, onAdd) { form = false }
+    } else {
+        MainButton("Add a device") { form = true }
+    }
+
     Panel("Linked now") {
         when {
             !status.on -> Quiet("The node is off.")
@@ -69,7 +78,7 @@ fun PeersScreen(
         NicknameDialog(p, { freeName(p.npub, it) }, { onRename(p.npub, it) }) { renaming = null }
     }
     Panel("Added by hand") {
-        if (status.savedPeers.isEmpty()) Quiet("None. Add a device of yours by its npub.")
+        if (status.savedPeers.isEmpty()) Quiet("None yet.")
         status.savedPeers.forEach { p ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -88,8 +97,6 @@ fun PeersScreen(
             }
         }
     }
-
-    AddDevicePanel(freeName, onAdd)
 }
 
 /**

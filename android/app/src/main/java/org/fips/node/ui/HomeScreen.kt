@@ -54,6 +54,7 @@ fun HomeScreen(
     status: NodeStatus,
     onToggle: (Boolean) -> Unit,
     onPeers: () -> Unit,
+    onAddDevice: () -> Unit,
     onMap: () -> Unit,
     onLanes: () -> Unit,
     onApps: () -> Unit,
@@ -97,9 +98,13 @@ fun HomeScreen(
             status.npub?.let { npub ->
                 Spacer(Modifier.height(10.dp))
                 Column(Modifier.fillMaxWidth().background(Look.panel, Look.panelShape).padding(horizontal = 14.dp, vertical = 4.dp)) {
-                    CopyRow("Address (npub)", npub, NodeStatus.short(npub))
+                    CopyRow("Address (npub)", npub, NodeStatus.short(npub)) { ShowQrButton(npub) }
                 }
             }
+            Spacer(Modifier.height(10.dp))
+        }
+        if (status.savedPeers.isEmpty()) {
+            MainButton("Add a device", onAddDevice)
             Spacer(Modifier.height(10.dp))
         }
         LinkRow("Peers", hint = peersHint(status), onClick = onPeers)
@@ -121,10 +126,10 @@ private fun subtitle(s: NodeStatus): String? = when {
     else -> null
 }
 
-private fun peersHint(s: NodeStatus): String = when {
+private fun peersHint(s: NodeStatus): String? = when {
     s.on -> "${s.linked} linked"
     s.savedPeers.isNotEmpty() -> "${s.savedPeers.size} added"
-    else -> "Add a peer"
+    else -> null
 }
 
 private fun appsHint(s: NodeStatus): String = when {

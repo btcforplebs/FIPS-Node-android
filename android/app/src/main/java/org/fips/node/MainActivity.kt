@@ -107,10 +107,13 @@ class MainActivity : ComponentActivity() {
                     )
                 }
                 var page by rememberSaveable { mutableStateOf("home") }
+                // Peers opens on the form to add a device.
+                var addDevice by rememberSaveable { mutableStateOf(false) }
                 BackHandler(enabled = page != "home") { page = "home" }
                 when (page) {
                     "peers" -> PeersScreen(
                         status = status,
+                        adding = addDevice,
                         freeName = FipsNative::freeName,
                         onAdd = { npub, addr, name -> Node.addPeer(this, npub, addr, name) },
                         onRename = { npub, name -> Node.renamePeer(this, npub, name) },
@@ -159,7 +162,8 @@ class MainActivity : ComponentActivity() {
                     else -> HomeScreen(
                         status = status,
                         onToggle = { on -> if (on) switchedOn() else flip(false) },
-                        onPeers = { page = "peers" },
+                        onPeers = { addDevice = false; page = "peers" },
+                        onAddDevice = { addDevice = true; page = "peers" },
                         onMap = { page = "map" },
                         onLanes = { page = "lanes" },
                         onApps = { page = "apps" },

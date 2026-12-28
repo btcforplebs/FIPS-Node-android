@@ -34,6 +34,7 @@ so the app doesn't depend on Myco. The look follows the FIPS Node apps
   - USB: a cable to a computer or phone (Android Open Accessory).
 
   All four speak Myco's lanes, so the two apps link with each other.
+- **Shows its own npub as a QR code**, for another device to add this phone.
 - **Adds a device by its npub**, typed, pasted or scanned from a QR code. No
   address needed: FIPS looks up the one the device publishes on Nostr, or a
   radio or the local network finds it. A device that publishes nothing and isn't

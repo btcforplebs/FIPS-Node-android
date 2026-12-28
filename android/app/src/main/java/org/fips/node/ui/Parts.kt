@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -90,17 +92,26 @@ fun Page(title: String, onBack: () -> Unit, content: @Composable ColumnScope.() 
     }
 }
 
-/** A label over a monospace value, with a copy button. */
+/** A label over a monospace value, with a copy button, and [more] after it. */
 @Composable
-fun CopyRow(label: String, value: String, shown: String = value) {
+fun CopyRow(label: String, value: String, shown: String = value, more: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(label, color = Look.textQuiet, fontSize = 12.sp)
             Text(shown, color = Look.text, fontFamily = Look.mono, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         CopyButton(label, value)
+        more()
     }
 }
+
+/** The one thing to do on a page: a full-width button. */
+@Composable
+fun MainButton(label: String, onClick: () -> Unit) = Button(
+    onClick = onClick,
+    colors = ButtonDefaults.buttonColors(containerColor = Look.cyan, contentColor = Look.page),
+    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+) { Text(label) }
 
 /** Put [value] on the clipboard, as [label]. */
 fun copyText(context: Context, label: String, value: String) {

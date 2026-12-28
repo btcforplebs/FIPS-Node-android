@@ -12,6 +12,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,6 +38,8 @@ import org.fips.node.PeerText
 fun AddDevicePanel(
     freeName: (npub: String, name: String) -> String?,
     onAdd: (npub: String, addr: String, name: String) -> String?,
+    /** Added, or not after all. */
+    onDone: () -> Unit,
 ) = Panel("Add a device") {
     val context = LocalContext.current
     // Saveable: the scanner is another activity, and this one may be
@@ -86,12 +89,13 @@ fun AddDevicePanel(
     Button(
         onClick = {
             problem = onAdd(npub, addr, Nickname.make(nickname).orEmpty())
-            if (problem == null) { npub = ""; nickname = ""; addr = "" }
+            if (problem == null) onDone()
         },
         enabled = npub.isNotBlank() && (nickname.isBlank() || Nickname.make(nickname) != null),
         colors = ButtonDefaults.buttonColors(containerColor = Look.cyan, contentColor = Look.page),
         modifier = Modifier.fillMaxWidth(),
     ) { Text("Add") }
+    TextButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text("Cancel", color = Look.textQuiet) }
     Quiet("It can then open connections to apps on this phone while the VPN is on. Remove it to stop that.")
     Quiet("Nobody has to accept. For a direct link to a device behind a home router, add this phone there too.")
     Quiet("A device added with a nickname, or without an address, restarts the node, which drops its links for a few seconds.")
