@@ -76,10 +76,12 @@ pub extern "system" fn Java_org_fips_node_core_NativeCore_setLanSubnets(
     _class: JClass,
     subnets: JString,
 ) {
-    let Some(list) = jstring(&mut env, &subnets) else {
-        return;
-    };
-    crate::platform_peers::set_lan_subnets(&list);
+    crate::guard::guarded("setLanSubnets", (), || {
+        let Some(list) = jstring(&mut env, &subnets) else {
+            return;
+        };
+        crate::platform_peers::set_lan_subnets(&list);
+    })
 }
 
 /// Kotlin observed the Wi-Fi Aware data path to `npub` go away.
