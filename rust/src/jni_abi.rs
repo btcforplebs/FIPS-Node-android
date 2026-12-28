@@ -25,6 +25,7 @@ use serde_json::json;
 
 use crate::core::{self, Core};
 use crate::guard::{guarded, guarded_or_reset};
+use crate::settings::Settings;
 
 static CORE: OnceLock<Arc<Mutex<Core>>> = OnceLock::new();
 
@@ -56,6 +57,17 @@ fn get_string(env: &mut JNIEnv, s: &JString) -> String {
     env.get_string(s).map(|js| js.into()).unwrap_or_default()
 }
 
+/// Changes the log level of the running app (see [`set_log_level`]).
+static LOG: OnceLock<
+    tracing_subscriber::reload::Handle<tracing_subscriber::EnvFilter, tracing_subscriber::Registry>,
+> = OnceLock::new();
+
+fn set_log_level(level: &str) {
+    if let Some(log) = LOG.get() {
+        let _ = log.reload(tracing_subscriber::EnvFilter::new(level));
+    }
+}
+
 /// `tracing` (ours and fips's) to logcat, tag `fips`. INFO by default.
 fn init_logging() {
     use std::sync::Once;
@@ -65,13 +77,15 @@ fn init_logging() {
         use tracing_subscriber::util::SubscriberInitExt;
         use tracing_subscriber::EnvFilter;
         let writer = paranoid_android::AndroidLogMakeWriter::new("fips".to_owned());
+        let (filter, log) = tracing_subscriber::reload::Layer::new(EnvFilter::new("info"));
+        let _ = LOG.set(log);
         let _ = tracing_subscriber::registry()
+            .with(filter)
             .with(
                 tracing_subscriber::fmt::layer()
                     .with_ansi(false)
                     .with_writer(writer),
             )
-            .with(EnvFilter::new("info"))
             .try_init();
     });
 }
@@ -93,6 +107,9 @@ pub extern "system" fn Java_org_fips_node_FipsNative_init(
         match Core::new(Path::new(&data_dir)) {
             Ok(core) => {
                 let _ = CORE.set(core);
+                if let Some(settings) = with_core(|c| c.settings()) {
+                    set_log_level(&settings.log_level);
+                }
                 None
             }
             Err(e) => Some(format!("{e:#}")),
@@ -395,4 +412,41 @@ pub extern "system" fn Java_org_fips_node_FipsNative_setAwareDataPaths(
         let count = u8::try_from(count.max(0)).unwrap_or(u8::MAX);
         with_core(|c| c.set_aware_data_paths(count));
     })
+}
+
+/// The Settings page's settings, as JSON (see `settings::Settings`).
+#[no_mangle]
+pub extern "system" fn Java_org_fips_node_FipsNative_settings(
+    mut env: JNIEnv,
+    _class: JClass,
+) -> jstring {
+    let settings = guarded("settings", String::from("{}"), || {
+        with_core(|c| c.settings().json().to_string()).unwrap_or_else(|| "{}".into())
+    });
+    jstr(&mut env, settings)
+}
+
+/// Save the settings. The log level changes at once, the rest at the node's
+/// next start. Null on success, or why not.
+#[no_mangle]
+pub extern "system" fn Java_org_fips_node_FipsNative_setSettings(
+    mut env: JNIEnv,
+    _class: JClass,
+    settings: JString,
+) -> jstring {
+    let failed = core_guarded("setSettings", Some("internal error".into()), || {
+        let settings = Settings::parse(&get_string(&mut env, &settings));
+        match with_core(|c| c.set_settings(&settings)) {
+            Some(Ok(())) => {
+                set_log_level(&settings.log_level);
+                None
+            }
+            Some(Err(e)) => Some(e),
+            None => Some("not set up".into()),
+        }
+    });
+    match failed {
+        None => std::ptr::null_mut(),
+        Some(e) => jstr(&mut env, e),
+    }
 }

@@ -48,6 +48,9 @@ so the app doesn't depend on Myco. The look follows the FIPS Node apps
 - **Lets the devices you add connect to it.** While the VPN is on, they can
   open connections to apps on the phone. Everyone else on the mesh, the public
   nodes included, can only answer. Removing a device cuts it off at once.
+- **Helps route for others only if you say so.** A switch on the Settings
+  page, off by default. The page also has the most peers at once, the log
+  detail and a reset, which keeps the node's key and the devices you added.
 - **Shares the node with other apps**, two ways:
   - Over Binder (`org.fips.NODE`): each app gets a packet pipe and its own
     ports, and runs its own userspace TCP/IP stack on it.
@@ -61,6 +64,7 @@ so the app doesn't depend on Myco. The look follows the FIPS Node apps
   - `src/core.rs` — the node's lifecycle, its status, and the share hub.
   - `src/config.rs` — the node's transports and saved peers.
   - `src/bootstrap.rs` — the recommended public nodes.
+  - `src/settings.rs` — what the Settings page sets.
   - `src/nickname.rs` — the nicknames of saved peers.
   - `src/mesh.rs` — what the node knows of the mesh, and the checks of saved
     devices, for the Network Map.
@@ -82,7 +86,7 @@ so the app doesn't depend on Myco. The look follows the FIPS Node apps
   - `galaxy/` — the Network Map without its drawing: who is who, where each
     node goes, the camera, touches, words, and what is remembered.
   - `ui/` — Home, Peers, the Network Map (`Galaxy*.kt`), Ways to connect, Apps,
-    first-start setup.
+    Settings, first-start setup.
 - `android/client/` — the library other apps add to use the node.
 
 ## Where the code comes from

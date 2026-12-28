@@ -35,6 +35,7 @@ import org.fips.node.ui.HomeScreen
 import org.fips.node.ui.LanesScreen
 import org.fips.node.ui.OtherVpnDialog
 import org.fips.node.ui.PeersScreen
+import org.fips.node.ui.SettingsScreen
 import org.fips.node.ui.SetupCard
 import org.fips.node.ui.SetupStep
 import org.fips.node.ui.appLabel
@@ -128,6 +129,11 @@ class MainActivity : ComponentActivity() {
                         onSharing = { Sharing.set(this, it); Node.refresh() },
                         onBack = { page = "home" },
                     )
+                    "settings" -> SettingsScreen(
+                        read = { NodeSettings.parse(FipsNative.settings()) },
+                        onSave = { Node.setSettings(this, it) },
+                        onBack = { page = "home" },
+                    )
                     "lanes" -> LanesScreen(
                         status = status,
                         rev = lanesRev,
@@ -167,6 +173,7 @@ class MainActivity : ComponentActivity() {
                         onMap = { page = "map" },
                         onLanes = { page = "lanes" },
                         onApps = { page = "apps" },
+                        onSettings = { page = "settings" },
                         lanesRev = lanesRev,
                     )
                 }

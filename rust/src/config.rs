@@ -272,6 +272,10 @@ pub fn build_node(data_dir: &Path) -> anyhow::Result<fips::Node> {
     // to five minutes later (default 300).
     config.node.retry.max_backoff_secs = PHONE_MAX_BACKOFF_SECS;
 
+    let settings = crate::settings::load(data_dir);
+    config.node.leaf_only = !settings.help_route;
+    config.node.limits.max_peers = settings.max_peers;
+
     let own_npub = identity.npub();
     for node in crate::bootstrap::pick(&own_npub) {
         let row = json!({"npub": node.npub, "alias": node.name, "via_nostr": true});

@@ -25,6 +25,9 @@ The first release.
 - **Add a device** is the first thing on Peers, and on Home until one is added.
 - **Show QR** on Home: this phone's npub as a QR code, for another device to
   scan.
+- **Settings**: help route for others (off by default), the most peers at once,
+  the log detail, and a reset that keeps the node's key and the devices you
+  added.
 - **Nicknames for devices you add.** `homelab.fips` reaches the device from this
   phone. The nickname stays on the phone, and a name already taken gets a number.
 - **Devices you add can open connections to the phone** while the VPN is on.

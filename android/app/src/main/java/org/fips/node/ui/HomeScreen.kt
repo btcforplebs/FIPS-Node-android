@@ -47,7 +47,8 @@ import org.fips.node.NodeStatus
 /**
  * Home: one big switch over the mesh globe. Under it, what state the node is
  * in, the numbers it reports (a number it has not given is left out, never
- * shown as 0), who this node is, and the pages for peers, the map and apps.
+ * shown as 0), who this node is, and the pages for peers, the map, apps
+ * and settings.
  */
 @Composable
 fun HomeScreen(
@@ -58,6 +59,7 @@ fun HomeScreen(
     onMap: () -> Unit,
     onLanes: () -> Unit,
     onApps: () -> Unit,
+    onSettings: () -> Unit,
     /** Bumped when a lane switch changed, so the hint is read again. */
     lanesRev: Int = 0,
 ) {
@@ -115,6 +117,8 @@ fun HomeScreen(
         LinkRow("Ways to connect", hint = lanesRev.let { lanesHint(context) }, onClick = onLanes)
         Spacer(Modifier.height(10.dp))
         LinkRow("Apps using this node", hint = appsHint(status), onClick = onApps)
+        Spacer(Modifier.height(10.dp))
+        LinkRow("Settings", onClick = onSettings)
     }
 }
 

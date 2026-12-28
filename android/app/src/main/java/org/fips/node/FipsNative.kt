@@ -69,6 +69,14 @@ object FipsNative {
 
     external fun removePeer(npub: String)
 
+    /** The settings, as JSON: see [NodeSettings.parse]. */
+    external fun settings(): String
+
+    /** Save the settings. The log level changes now, the rest at the node's
+     *  next start ([Node.setSettings] sees to that). Null, or why it was
+     *  refused. */
+    external fun setSettings(json: String): String?
+
     /** Close every USB link without an unplug (the USB switch went off). */
     external fun dropUsbLinks()
 

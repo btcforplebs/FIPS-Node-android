@@ -4,6 +4,7 @@
 //! - [`identity`] — the node's key, made on first run and kept in app storage.
 //! - [`config`] — the node's config: Myco's lanes (a LAN UDP lane, an
 //!   outbound-only internet lane) and the peers the user added.
+//! - [`settings`] — what the Settings page sets.
 //! - [`lanes`] — the UDP lanes' instances and ports, and how many Wi-Fi Aware
 //!   sockets to bind.
 //! - [`platform_peers`] — peers the phone found itself (mDNS on the LAN,
@@ -37,6 +38,7 @@ mod mesh;
 mod nickname;
 mod node_hooks;
 pub mod platform_peers;
+pub mod settings;
 mod udp_fd_bridge;
 #[cfg_attr(not(target_os = "android"), allow(dead_code))]
 mod usb_bridge;

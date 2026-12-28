@@ -26,6 +26,11 @@ fn the_map_shows_a_real_link_and_the_tree() {
 
     let core = Core::new(ours.path()).unwrap();
     let own_npub = core.lock().unwrap().identity().npub().to_string();
+    // The other node's only way is this one: it takes a place in our tree only
+    // while we route for others.
+    let mut settings = core.lock().unwrap().settings();
+    settings.help_route = true;
+    core.lock().unwrap().set_settings(&settings).unwrap();
 
     // The second node: one UDP socket on loopback, dialling ours on the LAN
     // lane, as a neighbour on the same Wi-Fi does.

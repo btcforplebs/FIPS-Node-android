@@ -101,6 +101,17 @@ object Node {
         return refused
     }
 
+    /** Save the settings, and restart a running node if it needs them. Null,
+     *  or why it was refused. */
+    fun setSettings(context: Context, settings: NodeSettings): String? {
+        val before = NodeSettings.parse(FipsNative.settings())
+        if (settings == before) return null
+        val refused = FipsNative.setSettings(settings.json())
+        if (refused == null && settings.needsRestart(before)) restart(context)
+        refresh()
+        return refused
+    }
+
     /** Stop and start the node again (it must be wanted on). */
     fun restart(context: Context) {
         if (!wantedOn(context)) return

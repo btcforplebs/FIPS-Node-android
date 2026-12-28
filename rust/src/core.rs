@@ -37,6 +37,7 @@ use fips_host::LocalIdentity;
 
 use crate::config::{self, SavedPeer};
 use crate::nickname;
+use crate::settings::{self, Settings};
 
 /// How often the status cache asks the node for its peers.
 const STATUS_EVERY: Duration = Duration::from_secs(2);
@@ -484,6 +485,19 @@ impl Core {
         Ok(())
     }
 
+    pub fn settings(&self) -> Settings {
+        settings::load(&self.data_dir)
+    }
+
+    /// Save the settings. The node takes them at its next start, so the app
+    /// restarts a running one.
+    pub fn set_settings(&mut self, settings: &Settings) -> Result<(), String> {
+        settings::save(&self.data_dir, settings).map_err(|e| e.to_string())?;
+        // A node waiting for its start was built with the old ones.
+        self.rebuild |= self.host.has_node();
+        Ok(())
+    }
+
     /// Close every USB link without unplugging: the USB switch went off.
     /// Returns at once; the work runs on the node's runtime.
     ///
@@ -771,6 +785,47 @@ mod tests {
         assert!(core.add_peer(&own, "", "").is_err());
         assert!(core.add_peer(&own, "203.0.113.7:2121", "").is_err());
         assert!(config::load_peers(dir.path()).is_empty());
+    }
+
+    #[test]
+    fn settings_reach_the_next_node_and_a_reset_keeps_the_key_and_the_devices() {
+        let dir = tempfile::tempdir().unwrap();
+        let core = Core::new(dir.path()).unwrap();
+        let mut core = core.lock().unwrap();
+        let device = fips::Identity::generate().npub();
+        core.add_peer(&device, "", "homelab").unwrap();
+        let (me, saved) = (
+            core.identity().npub().to_string(),
+            config::load_peers(dir.path()),
+        );
+        let node = |core: &mut Core| {
+            let node = config::build_node(&core.data_dir).unwrap();
+            let config = node.config();
+            (config.node.leaf_only, config.node.limits.max_peers)
+        };
+        assert_eq!(
+            node(&mut core),
+            (true, 128),
+            "a new phone routes for nobody"
+        );
+
+        core.rebuild = false;
+        core.set_settings(&Settings {
+            help_route: true,
+            max_peers: 8,
+            log_level: "debug".into(),
+        })
+        .unwrap();
+        assert!(
+            core.rebuild,
+            "a node built before must not be the one that starts"
+        );
+        assert_eq!(node(&mut core), (false, 8));
+
+        core.set_settings(&Settings::default()).unwrap();
+        assert_eq!(node(&mut core), (true, 128));
+        assert_eq!(config::load_peers(dir.path()), saved);
+        assert_eq!(config::build_node(dir.path()).unwrap().npub(), me);
     }
 
     #[test]
